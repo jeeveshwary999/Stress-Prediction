@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stress History</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6fb;
+            color: #263247;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #263b70;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        th {
+            background: #eef2ff;
+            color: #344b79;
+        }
+
+        .stress {
+            color: #dc4545;
+            font-weight: bold;
+        }
+
+        .baseline {
+            color: #21966b;
+            font-weight: bold;
+        }
+
+        button {
+            background: #5145cd;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .clear {
+            background: #dc4545;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #718096;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                overflow-x: auto;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Stress History</h1>
+
+    <p class="subtitle">
+        Review your previously saved stress prediction results.
+    </p>
+
+    <div class="card">
+
+        <h2>Previous Predictions</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Prediction</th>
+                    <th>Heart Rate</th>
+                    <th>HRV SDNN</th>
+                    <th>HRV RMSSD</th>
+                </tr>
+            </thead>
+
+            <tbody id="historyTable"></tbody>
+
+        </table>
+
+        <div id="emptyMessage" class="empty">
+            No saved prediction records available.
+        </div>
+
+        <button onclick="loadHistory()">Refresh History</button>
+
+        <button class="clear" onclick="clearHistory()">
+            Clear History
+        </button>
+
+        <br>
+
+        <button onclick="location.href='index.html'">
+            Back to Dashboard
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+function loadHistory() {
+
+    let history = JSON.parse(
+        localStorage.getItem("stressHistory") || "[]"
+    );
+
+    let table = document.getElementById("historyTable");
+
+    let empty = document.getElementById("emptyMessage");
+
+    table.innerHTML = "";
+
+    if (history.length === 0) {
+
+        empty.style.display = "block";
+
+        return;
+    }
+
+    empty.style.display = "none";
+
+    history.forEach(record => {
+
+        let row = document.createElement("tr");
+
+        let predictionClass =
+            record.prediction === "Stress"
+            ? "stress"
+            : "baseline";
+
+        row.innerHTML = `
+            <td>${record.date || "-"}</td>
+
+            <td class="${predictionClass}">
+                ${record.prediction || "-"}
+            </td>
+
+            <td>${record.heartRate ?? "-"}</td>
+
+            <td>${record.sdnn ?? "-"}</td>
+
+            <td>${record.rmssd ?? "-"}</td>
+        `;
+
+        table.appendChild(row);
+
+    });
+
+}
+
+function clearHistory() {
+
+    if (confirm("Do you want to clear all saved history?")) {
+
+        localStorage.removeItem("stressHistory");
+
+        loadHistory();
+
+    }
+
+}
+
+loadHistory();
+
+</script>
+
+</body>
+</html>

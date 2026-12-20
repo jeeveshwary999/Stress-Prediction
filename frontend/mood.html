@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mood Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f3fa;
+            margin: 0;
+            padding: 30px;
+            color: #26334a;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .header {
+            background: #334b9b;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #334b9b;
+        }
+
+        .moods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .mood {
+            background: #f3f5ff;
+            padding: 20px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .mood:hover {
+            border-color: #4059ad;
+        }
+
+        .mood.selected {
+            border-color: #4059ad;
+            background: #e5eaff;
+        }
+
+        .emoji {
+            display: block;
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd3df;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: Arial;
+        }
+
+        button {
+            background: #4059ad;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #293f89;
+        }
+
+        .history-card {
+            background: #f3f5ff;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 9px;
+            border-left: 5px solid #4059ad;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #68758a;
+            line-height: 1.6;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Daily Mood Tracker</h1>
+        <p>Record how you feel throughout your day</p>
+    </div>
+
+    <div class="section">
+
+        <h2>How are you feeling today?</h2>
+
+        <div class="moods">
+
+            <button class="mood" onclick="selectMood('Happy','😊',this)">
+                <span class="emoji">😊</span>
+                Happy
+            </button>
+
+            <button class="mood" onclick="selectMood('Calm','😌',this)">
+                <span class="emoji">😌</span>
+                Calm
+            </button>
+
+            <button class="mood" onclick="selectMood('Neutral','😐',this)">
+                <span class="emoji">😐</span>
+                Neutral
+            </button>
+
+            <button class="mood" onclick="selectMood('Sad','😔',this)">
+                <span class="emoji">😔</span>
+                Sad
+            </button>
+
+            <button class="mood" onclick="selectMood('Tired','😴',this)">
+                <span class="emoji">😴</span>
+                Tired
+            </button>
+
+            <button class="mood" onclick="selectMood('Anxious','😟',this)">
+                <span class="emoji">😟</span>
+                Anxious
+            </button>
+
+        </div>
+
+        <br>
+
+        <h3>Additional Notes</h3>
+
+        <textarea
+            id="moodNote"
+            rows="4"
+            placeholder="Write something about your day (optional)..."
+        ></textarea>
+
+        <button onclick="saveMood()">
+            Save Mood
+        </button>
+
+        <p id="message"></p>
+
+    </div>
+
+    <div class="section">
+
+        <h2>Mood History</h2>
+
+        <div id="moodHistory"></div>
+
+        <button onclick="loadMoodHistory()">
+            Refresh History
+        </button>
+
+        <button onclick="location.href='index.html'">
+            Back to Dashboard
+        </button>
+
+    </div>
+
+    <p class="note">
+        Mood tracking is for personal reflection. It does not diagnose
+        mental health conditions.
+    </p>
+
+</div>
+
+<script>
+
+    let selectedMood = "";
+
+    let selectedEmoji = "";
+
+    function selectMood(mood, emoji, button) {
+
+        selectedMood = mood;
+
+        selectedEmoji = emoji;
+
+        document.querySelectorAll(".mood").forEach(item => {
+            item.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+
+    }
+
+
+    function saveMood() {
+
+        if (!selectedMood) {
+
+            alert("Please select your mood first.");
+
+            return;
+
+        }
+
+        let moods = JSON.parse(
+            localStorage.getItem("moodHistory") || "[]"
+        );
+
+        const record = {
+
+            mood: selectedMood,
+
+            emoji: selectedEmoji,
+
+            note: document.getElementById("moodNote").value,
+
+            date: new Date().toLocaleString()
+
+        };
+
+        moods.unshift(record);
+
+        localStorage.setItem(
+            "moodHistory",
+            JSON.stringify(moods)
+        );
+
+        document.getElementById("moodNote").value = "";
+
+        document.getElementById("message").innerText =
+            "Your mood has been saved successfully!";
+
+        selectedMood = "";
+
+        selectedEmoji = "";
+
+        document.querySelectorAll(".mood").forEach(item => {
+            item.classList.remove("selected");
+        });
+
+        loadMoodHistory();
+
+    }
+
+
+    function loadMoodHistory() {
+
+        const container = document.getElementById("moodHistory");
+
+        const moods = JSON.parse(
+            localStorage.getItem("moodHistory") || "[]"
+        );
+
+        container.innerHTML = "";
+
+        if (moods.length === 0) {
+
+            container.innerHTML = "<p>No mood records available.</p>";
+
+            return;
+
+        }
+
+        moods.forEach(record => {
+
+            const card = document.createElement("div");
+
+            card.className = "history-card";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent =
+                record.emoji + " " + record.mood;
+
+            const date = document.createElement("p");
+
+            date.textContent = "Date: " + record.date;
+
+            const note = document.createElement("p");
+
+            note.textContent = "Note: " + (record.note || "No notes added");
+
+            card.append(heading, date, note);
+
+            container.appendChild(card);
+
+        });
+
+    }
+
+    loadMoodHistory();
+
+</script>
+
+</body>
+</html>

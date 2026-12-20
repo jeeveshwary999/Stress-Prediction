@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>    
+     <meta charset="UTF-8"> 
+         <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+            <title>AI Stress Companion</title>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #f4f6fb;
+        display: flex;
+        color: #263247;
+    }
+
+    .sidebar {
+        width: 240px;
+        height: 100vh;
+        background: #17233f;
+        color: white;
+        padding: 25px 18px;
+        position: fixed;
+    }
+
+    .logo {
+        font-size: 21px;
+        font-weight: bold;
+        margin-bottom: 40px;
+    }
+
+    .menu a {
+        display: block;
+        padding: 14px;
+        margin-bottom: 9px;
+        color: #cbd5e1;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+        background: #344b79;
+        color: white;
+    }
+
+    .main {
+        margin-left: 240px;
+        padding: 35px;
+        width: calc(100% - 240px);
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .header h1 {
+        font-size: 28px;
+    }
+
+    .header p {
+        color: #718096;
+        margin-top: 8px;
+    }
+
+    .badge {
+        background: #e0e7ff;
+        color: #4338ca;
+        padding: 10px 16px;
+        border-radius: 20px;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 23px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+    }
+
+    .card h3 {
+        font-size: 15px;
+        color: #718096;
+        margin-bottom: 15px;
+    }
+
+    .card h2 {
+        font-size: 23px;
+        color: #4059a8;
+    }
+
+    .section {
+        margin-top: 30px;
+        background: white;
+        padding: 28px;
+        border-radius: 12px;
+    }
+
+    .section h2 {
+        margin-bottom: 15px;
+    }
+
+    .section p {
+        color: #718096;
+        line-height: 1.8;
+    }
+
+    .button {
+        display: inline-block;
+        margin-top: 18px;
+        background: #5145cd;
+        color: white;
+        padding: 13px 22px;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: 20px;
+    }
+
+    .feature {
+        background: #f8faff;
+        padding: 22px;
+        border-radius: 10px;
+        border: 1px solid #e5eaf5;
+    }
+
+    .feature h3 {
+        margin-bottom: 10px;
+        color: #344b79;
+    }
+
+    .feature p {
+        font-size: 14px;
+    }
+
+    .feature a {
+        display: inline-block;
+        margin-top: 15px;
+        color: #5145cd;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .chart-container {
+        max-width: 420px;
+        margin: 25px auto;
+    }
+
+    .chart-counts {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        flex-wrap: wrap;
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    .chart-counts p {
+        font-weight: bold;
+    }
+
+    .report-item {
+        background: #f8faff;
+        border: 1px solid #e5eaf5;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 15px;
+    }
+
+    .report-item h3 {
+        color: #344b79;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .report-item p {
+        margin: 5px 0;
+        font-size: 14px;
+    }
+
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 15px;
+    }
+
+    .report-value {
+        background: white;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .report-value strong {
+        color: #5145cd;
+    }
+
+    .notice {
+        background: #fff8e8;
+        padding: 17px;
+        border-radius: 10px;
+        margin-top: 25px;
+        color: #795b19;
+        line-height: 1.6;
+    }
+
+    @media(max-width: 1000px) {
+        .cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .feature-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 600px) {
+        .sidebar {
+            display: none;
+        }
+
+        .main {
+            margin-left: 0;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .cards,
+        .feature-grid,
+        .report-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+```
+
+\</head>
+
+\<body>
+
+```
+<aside class="sidebar">
+
+    <div class="logo">🧠 Stress AI</div>
+
+    <nav class="menu">
+
+        <a href="index.html" class="active">🏠 Dashboard</a>
+        <a href="prediction.html">🧠 Stress Prediction</a>
+        <a href="analytics.html">📊 Biosignal Analysis</a>
+        <a href="history.html">📅 Stress History</a>
+        <a href="report.html">📄 Stress Reports</a>
+        <a href="recommendation.html">🤖 AI Recommendations</a>
+        <a href="breathing.html">🌿 Breathing Exercises</a>
+        <a href="mood.html">😊 Mood Tracker</a>
+        <a href="csv_upload.html">📁 CSV Upload Analysis</a>
+
+    </nav>
+
+</aside>
+
+<main class="main">
+
+    <header class="header">
+
+        <div>
+            <h1>Welcome to AI Stress Companion</h1>
+
+            <p>
+                Understand your stress patterns and explore
+                personalized wellbeing activities.
+            </p>
+        </div>
+
+        <div class="badge">
+            AI Wellness Platform
+        </div>
+
+    </header>
+
+    <!-- OVERVIEW CARDS -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Stress Prediction</h3>
+            <h2>AI Powered</h2>
+        </div>
+
+        <div class="card">
+            <h3>Biosignal Analysis</h3>
+            <h2>ECG / EDA / HRV</h2>
+        </div>
+
+        <div class="card">
+            <h3>Wellbeing Support</h3>
+            <h2>Recommendations</h2>
+        </div>
+
+        <div class="card">
+            <h3>Activity Tracking</h3>
+            <h2>Mood & Progress</h2>
+        </div>
+
+    </div>
+
+    <!-- WELCOME SECTION -->
+
+    <section class="section">
+
+        <h2>Your Stress Wellness Space</h2>
+
+        <p>
+            AI Stress Companion is an intelligent platform
+            that analyses physiological features and identifies
+            stress-related patterns using Machine Learning.
+        </p>
+
+        <p>
+            It also provides general wellbeing suggestions,
+            breathing activities and mood tracking to help
+            users understand their daily experiences.
+        </p>
+
+        <a href="prediction.html" class="button">
+            Start Stress Analysis
+        </a>
+
+    </section>
+
+    <!-- STRESS PREDICTION CHART -->
+
+    <section class="section">
+
+        <h2>Stress Prediction Distribution</h2>
+
+        <p>
+            This chart updates with the results from the
+            Stress Prediction page.
+        </p>
+
+        <div class="chart-container">
+            <canvas id="stressPieChart"></canvas>
+        </div>
+
+        <div class="chart-counts">
+
+            <p>
+                <strong style="color:#22c55e;">
+                    Low / No Stress:
+                </strong>
+
+                <span id="lowCount">0</span>
+            </p>
+
+            <p>
+                <strong style="color:#ef4444;">
+                    High / Stress:
+                </strong>
+
+                <span id="highCount">0</span>
+            </p>
+
+        </div>
+
+        <p id="chartEmptyMessage"
+           style="text-align:center; font-size:13px; margin-top:15px;">
+
+            No predictions recorded yet. Open Stress Prediction
+            and analyze a sample.
+
+        </p>
+
+        <p style="text-align:center; font-size:12px; margin-top:10px;">
+
+            Model outputs: 0 = No Stress and 1 = Stress.
+            This chart displays saved prediction results
+            and is not a medical assessment.
+
+        </p>
+
+    </section>
+
+    <!-- UPLOADED BIOSIGNAL REPORTS -->
+
+    <section class="section">
+
+        <h2>📁 Uploaded Biosignal Reports</h2>
+
+        <p>
+            View your uploaded CSV files and their
+            ECG, EDA, Heart Rate and HRV analysis summaries.
+        </p>
+
+        <div id="biosignalReports" style="margin-top:20px;">
+
+            Loading uploaded reports...
+
+        </div>
+
+        <a href="csv_upload.html" class="button">
+            Upload New Biosignal Report
+        </a>
+
+    </section>
+
+    <!-- MAIN FEATURES -->
+
+    <section class="section">
+
+        <h2>Explore Features</h2>
+
+        <div class="feature-grid">
+
+            <div class="feature">
+                <h3>🧠 Stress Prediction</h3>
+                <p>
+                    Predict stress-related patterns using
+                    the trained Machine Learning model.
+                </p>
+                <a href="prediction.html">Explore →</a>
+            </div>
+
+            <div class="feature">
+                <h3>📊 Biosignal Analysis</h3>
+                <p>
+                    Explore heart rate, ECG, EDA and
+                    HRV feature information.
+                </p>
+                <a href="analytics.html">Explore →</a>
+            </div>
+
+            <div class="feature">
+                <h3>📅 Stress History</h3>
+                <p>
+                    Review previously saved stress
+                    prediction records.
+                </p>
+                <a href="history.html">Explore →</a>
+            </div>
+
+            <div class="feature">
+                <h3>📄 Stress Reports</h3>
+                <p>
+                    View and print stress analysis reports.
+                </p>
+                <a href="report.html">Explore →</a>
+            </div>
+
+            <div class="feature">
+                <h3>💡 AI Recommendations</h3>
+                <p>
+                    Explore general wellbeing suggestions
+                    based on your prediction results.
+                </p>
+                <a href="recommendation.html">Explore →</a>
+            </div>
+
+            <div class="feature">
+                <h3>🌿 Breathing Exercises</h3>
+                <p>
+                    Follow simple guided breathing
+                    and relaxation exercises.
+                </p>
+                <a href="breathing.html">Explore →</a>
+            </div>
+
+            <div class="feature">
+                <h3>😊 Mood Tracker</h3>
+                <p>
+                    Record your mood and understand
+                    your emotional patterns.
+                </p>
+                <a href="mood.html">Explore →</a>
+            </div>
+
+            <div class="feature">
+                <h3>📁 CSV Upload Analysis</h3>
+                <p>
+                    Upload ECG, EDA, Heart Rate and HRV
+                    CSV files to view signal graphs and summaries.
+                </p>
+                <a href="csv_upload.html">Explore →</a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- IMPORTANT NOTICE -->
+
+    <div class="notice">
+
+        <b>Important:</b>
+
+        Stress predictions are experimental and based on
+        extracted biosignal features. They are not medical
+        diagnoses or live sensor measurements.
+
+    </div>
+
+</main>
+
+<script>
+
+    // -----------------------------
+    // STRESS PREDICTION CHART
+    // -----------------------------
+
+    const stressChartCanvas =
+        document.getElementById("stressPieChart");
+
+    let stressPieChart = null;
+
+    function loadStressPredictionChart() {
+
+        let history = [];
+
+        try {
+
+            history = JSON.parse(
+                localStorage.getItem("stressPredictionHistory") || "[]"
+            );
+
+            if (!Array.isArray(history)) {
+                history = [];
+            }
+
+        } catch (error) {
+
+            history = [];
+
+        }
+
+        const lowCount = history.filter(item => {
+
+            const value = item.prediction;
+
+            return value === 0 ||
+                   value === "0" ||
+                   value === "Baseline (No Stress)" ||
+                   item.level === "low";
+
+        }).length;
+
+        const highCount = history.filter(item => {
+
+            const value = item.prediction;
+
+            return value === 1 ||
+                   value === "1" ||
+                   value === "Stress" ||
+                   item.level === "high";
+
+        }).length;
+
+        document.getElementById("lowCount").textContent =
+            lowCount;
+
+        document.getElementById("highCount").textContent =
+            highCount;
+
+        const total = lowCount + highCount;
+
+        document.getElementById("chartEmptyMessage").style.display =
+            total === 0 ? "block" : "none";
+
+        if (stressPieChart) {
+            stressPieChart.destroy();
+        }
+
+        stressPieChart = new Chart(stressChartCanvas, {
+
+            type: "pie",
+
+            data: {
+
+                labels: [
+                    "Low / No Stress",
+                    "High / Stress"
+                ],
+
+                datasets: [{
+
+                    data: total === 0
+                        ? [1, 0]
+                        : [lowCount, highCount],
+
+                    backgroundColor: [
+                        "#22c55e",
+                        "#ef4444"
+                    ],
+
+                    borderColor: "#ffffff",
+                    borderWidth: 3,
+                    hoverOffset: 12
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 1200
+                },
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // -----------------------------
+    // LOAD BIOSIGNAL REPORTS
+    // -----------------------------
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char];
+
+        });
+
+    }
+
+
+    function formatSignalValue(summary, key) {
+
+        const item = summary[key];
+
+        if (!item || item.average === null ||
+            item.average === undefined) {
+
+            return "Not available";
+
+        }
+
+        return escapeHTML(item.average);
+
+    }
+
+
+    async function loadBiosignalReports() {
+
+        const container =
+            document.getElementById("biosignalReports");
+
+        try {
+
+            const response = await fetch("/biosignal-reports");
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.error || "Unable to load reports."
+                );
+
+            }
+
+            const reports = data.reports || [];
+
+            if (reports.length === 0) {
+
+                container.innerHTML = `
+                    <div class="report-item">
+                        <p>No biosignal reports uploaded yet.</p>
+                        <p>Upload a CSV file to view its report here.</p>
+                    </div>
+                `;
+
+                return;
+
+            }
+
+            container.innerHTML = reports.map(report => {
+
+                const summary = report.summary || {};
+
+                return `
+
+                    <div class="report-item">
+
+                        <h3>📄 ${escapeHTML(report.filename)}</h3>
+
+                        <p>
+                            <strong>Uploaded:</strong>
+                            ${escapeHTML(report.date)}
+                        </p>
+
+                        <div class="report-grid">
+
+                            <div class="report-value">
+                                ECG Average:
+                                <strong>
+                                    ${formatSignalValue(summary, "ecg")}
+                                </strong>
+                            </div>
+
+                            <div class="report-value">
+                                EDA Average:
+                                <strong>
+                                    ${formatSignalValue(summary, "eda")}
+                                </strong>
+                            </div>
+
+                            <div class="report-value">
+                                Heart Rate Average:
+                                <strong>
+                                    ${formatSignalValue(summary, "heart")}
+                                </strong>
+                            </div>
+
+                            <div class="report-value">
+                                HRV Average:
+                                <strong>
+                                    ${formatSignalValue(summary, "hrv")}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+            }).join("");
+
+        } catch (error) {
+
+            container.textContent =
+                "Unable to load biosignal reports: " + error.message;
+
+        }
+
+    }
+
+
+    // -----------------------------
+    // INITIAL PAGE LOAD
+    // -----------------------------
+
+    loadStressPredictionChart();
+
+    loadBiosignalReports();
+
+
+    // Refresh when returning to dashboard
+
+    window.addEventListener("pageshow", function() {
+
+        loadStressPredictionChart();
+
+        loadBiosignalReports();
+
+    });
+
+
+    // Refresh stress chart when storage changes
+
+    window.addEventListener("storage", function(event) {
+
+        if (event.key === "stressPredictionHistory") {
+
+            loadStressPredictionChart();
+
+        }
+
+    });
+
+</script>
+
+
+</body> 
+</html>

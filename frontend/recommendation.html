@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Recommendations - Stress Companion</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f3fa;
+            color: #26334a;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #263b80;
+            color: white;
+            padding: 25px 15px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 14px;
+            margin-bottom: 8px;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #4059ad;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .header {
+            background: #334b9b;
+            color: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .section h2 {
+            color: #334b9b;
+            margin-bottom: 20px;
+        }
+
+        .prediction-box {
+            background: #f3f5ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #4059ad;
+            line-height: 1.8;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: #f3f5ff;
+            padding: 22px;
+            border-radius: 10px;
+            border-left: 5px solid #4059ad;
+        }
+
+        .card h3 {
+            color: #334b9b;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            line-height: 1.6;
+        }
+
+        .level {
+            font-size: 25px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .low {
+            color: #27864a;
+        }
+
+        .medium {
+            color: #bd8500;
+        }
+
+        .high {
+            color: #c0392b;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+
+        .recommendation-card {
+            background: #f3f5ff;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #4059ad;
+        }
+
+        .recommendation-card h3 {
+            color: #334b9b;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-card p {
+            line-height: 1.6;
+        }
+
+        button {
+            background: #4059ad;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        button:hover {
+            background: #293f89;
+        }
+
+        .note {
+            color: #68758a;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        @media(max-width: 750px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+        <h2>Stress Companion</h2>
+
+        <a href="index.html">Home Dashboard</a>
+        <a href="prediction.html">Stress Prediction</a>
+        <a href="analytics.html">Biosignal Analysis</a>
+        <a href="history.html">Stress History</a>
+        <a href="report.html">Stress Reports</a>
+        <a href="recommendation.html" class="active">AI Recommendations</a>
+        <a href="breathing.html">Breathing Exercises</a>
+        <a href="mood.html">Mood Tracker</a>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+
+    <div class="main">
+
+        <div class="header">
+            <h1>AI Recommendations & Analysis</h1>
+            <p>Heart rate trends, reading comparisons and wellbeing suggestions.</p>
+        </div>
+
+        <!-- LATEST PREDICTION -->
+
+        <div class="section">
+
+            <h2>Latest Stress Prediction</h2>
+
+            <div class="prediction-box" id="latestPrediction">
+                Loading prediction...
+            </div>
+
+        </div>
+
+        <!-- HEART RATE ANALYSIS -->
+
+        <div class="section">
+
+            <h2>Heart Rate Analysis</h2>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Latest Heart Rate</h3>
+                    <p id="heartRate">-- BPM</p>
+                </div>
+
+                <div class="card">
+                    <h3>Heart Rate Level</h3>
+                    <div class="level" id="heartLevel">--</div>
+                    <p id="heartDescription">Waiting for readings</p>
+                </div>
+
+                <div class="card">
+                    <h3>Average Heart Rate</h3>
+                    <p id="averageHeart">-- BPM</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Readings</h3>
+                    <p id="totalReadings">0</p>
+                </div>
+
+            </div>
+
+            <p class="note">
+                Low, Medium and High describe relative positions among your
+                saved readings. They are not medical heart-rate categories.
+            </p>
+
+        </div>
+
+        <!-- HEART RATE GRAPH -->
+
+        <div class="section">
+
+            <h2>Heart Rate Trend Analysis</h2>
+
+            <div class="chart-container">
+                <canvas id="heartRateChart"></canvas>
+            </div>
+
+            <p class="note">
+                The graph displays heart-rate values saved from your previous
+                predictions. It does not represent live sensor readings.
+            </p>
+
+        </div>
+
+        <!-- RECOMMENDATIONS -->
+
+        <div class="section">
+
+            <h2>Recommended Activities</h2>
+
+            <div id="recommendations"></div>
+
+        </div>
+
+        <!-- DAILY TIPS -->
+
+        <div class="section">
+
+            <h2>Daily Wellbeing Tips</h2>
+
+            <div class="recommendation-card">
+                <h3>Sleep Routine</h3>
+                <p>Maintain a regular sleep and wake-up schedule.</p>
+            </div>
+
+            <div class="recommendation-card">
+                <h3>Physical Activity</h3>
+                <p>Include comfortable physical activity in your daily routine.</p>
+            </div>
+
+            <div class="recommendation-card">
+                <h3>Healthy Breaks</h3>
+                <p>Take short breaks between study or work sessions.</p>
+            </div>
+
+            <div class="recommendation-card">
+                <h3>Social Support</h3>
+                <p>Spend time with people you trust.</p>
+            </div>
+
+            <button onclick="location.href='index.html'">
+                Back to Dashboard
+            </button>
+
+        </div>
+
+        <p class="note">
+            This project provides experimental predictions and general
+            wellbeing suggestions. It is not a medical diagnostic system.
+        </p>
+
+    </div>
+
+    <script>
+
+        let heartChart = null;
+
+        function loadAnalysis() {
+
+            const history = JSON.parse(
+                localStorage.getItem("stressHistory") || "[]"
+            );
+
+            const validReadings = history
+                .map((item, index) => ({
+                    ...item,
+                    heartRate: Number(item.heartRate),
+                    index: index
+                }))
+                .filter(item =>
+                    Number.isFinite(item.heartRate) &&
+                    item.heartRate > 0
+                );
+
+            if (history.length === 0) {
+
+                document.getElementById("latestPrediction").innerHTML =
+                    "<h3>No prediction available</h3><p>Analyse a sample first.</p>";
+
+                document.getElementById("recommendations").innerHTML =
+                    "<div class='recommendation-card'><h3>Getting Started</h3><p>Make a prediction to see your recommendations.</p></div>";
+
+                return;
+            }
+
+            const latest = history[history.length - 1];
+
+            // Latest prediction
+
+            document.getElementById("latestPrediction").innerHTML = `
+                <h3>${latest.prediction || "Not available"}</h3>
+                <p>Date: ${latest.date || "Not available"}</p>
+                <p>Heart Rate: ${latest.heartRate ?? "Not available"} BPM</p>
+            `;
+
+            // Heart rate analysis
+
+            if (validReadings.length === 0) {
+
+                document.getElementById("heartRate").textContent = "-- BPM";
+                document.getElementById("heartLevel").textContent = "--";
+                document.getElementById("heartDescription").textContent =
+                    "No valid heart-rate readings";
+                document.getElementById("averageHeart").textContent = "-- BPM";
+                document.getElementById("totalReadings").textContent = "0";
+
+                return;
+            }
+
+            const values = validReadings.map(item => item.heartRate);
+
+            const latestRate = Number(latest.heartRate);
+
+            const average = values.reduce((sum, value) =>
+                sum + value, 0) / values.length;
+
+            document.getElementById("heartRate").textContent =
+                Number.isFinite(latestRate) && latestRate > 0
+                    ? latestRate.toFixed(1) + " BPM"
+                    : "-- BPM";
+
+            document.getElementById("averageHeart").textContent =
+                average.toFixed(1) + " BPM";
+
+            document.getElementById("totalReadings").textContent =
+                validReadings.length;
+
+            // Relative low, medium and high analysis
+
+            if (validReadings.length >= 3 && Number.isFinite(latestRate)) {
+
+                const sorted = [...values].sort((a, b) => a - b);
+
+                const lowerLimit = sorted[Math.floor(sorted.length / 3)];
+                const upperLimit = sorted[Math.floor(2 * sorted.length / 3)];
+
+                let level;
+                let description;
+
+                if (latestRate < lowerLimit) {
+
+                    level = "Low";
+                    description = "Lower than most of your saved readings.";
+
+                } else if (latestRate > upperLimit) {
+
+                    level = "High";
+                    description = "Higher than most of your saved readings.";
+
+                } else {
+
+                    level = "Medium";
+                    description = "Around the middle of your saved readings.";
+
+                }
+
+                const levelElement = document.getElementById("heartLevel");
+
+                levelElement.textContent = level;
+                levelElement.className = "level " + level.toLowerCase();
+
+                document.getElementById("heartDescription").textContent =
+                    description;
+
+            } else {
+
+                document.getElementById("heartLevel").textContent = "Waiting";
+                document.getElementById("heartDescription").textContent =
+                    "Save at least 3 readings for relative comparison.";
+
+            }
+
+            // Heart rate line graph
+
+            const labels = validReadings.map((item, index) =>
+                item.date || "Reading " + (index + 1)
+            );
+
+            const chartValues = validReadings.map(item => item.heartRate);
+
+            const ctx = document.getElementById("heartRateChart");
+
+            if (heartChart) {
+                heartChart.destroy();
+            }
+
+            heartChart = new Chart(ctx, {
+
+                type: "line",
+
+                data: {
+
+                    labels: labels,
+
+                    datasets: [{
+                        label: "Heart Rate (BPM)",
+                        data: chartValues,
+                        borderColor: "#4059ad",
+                        backgroundColor: "rgba(64, 89, 173, 0.12)",
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 5,
+                        pointBackgroundColor: "#334b9b"
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+
+                    scales: {
+
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: "Heart Rate (BPM)"
+                            }
+                        },
+
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Saved Readings"
+                            }
+                        }
+
+                    }
+
+                }
+
+            });
+
+            // Recommendations
+
+            loadRecommendations(latest.prediction);
+
+        }
+
+        function loadRecommendations(prediction) {
+
+            const area = document.getElementById("recommendations");
+
+            const isStress = String(prediction || "")
+                .toLowerCase()
+                .includes("stress");
+
+            if (isStress) {
+
+                area.innerHTML = `
+
+                    <div class="recommendation-card">
+                        <h3>Breathing Exercise</h3>
+                        <p>Try comfortable, slow breathing.</p>
+                        <button onclick="location.href='breathing.html'">
+                            Start Exercise
+                        </button>
+                    </div>
+
+                    <div class="recommendation-card">
+                        <h3>Take a Break</h3>
+                        <p>Pause demanding activities and rest for a while.</p>
+                    </div>
+
+                    <div class="recommendation-card">
+                        <h3>Relaxation</h3>
+                        <p>Listen to calming music or do an enjoyable activity.</p>
+                    </div>
+
+                    <div class="recommendation-card">
+                        <h3>Social Support</h3>
+                        <p>Talk with someone you trust.</p>
+                    </div>
+
+                `;
+
+            } else {
+
+                area.innerHTML = `
+
+                    <div class="recommendation-card">
+                        <h3>Maintain Your Routine</h3>
+                        <p>Continue activities that support your wellbeing.</p>
+                    </div>
+
+                    <div class="recommendation-card">
+                        <h3>Stay Active</h3>
+                        <p>Include comfortable movement in your daily routine.</p>
+                    </div>
+
+                    <div class="recommendation-card">
+                        <h3>Good Sleep</h3>
+                        <p>Maintain a regular sleep schedule.</p>
+                    </div>
+
+                    <div class="recommendation-card">
+                        <h3>Mindfulness</h3>
+                        <p>Spend a few quiet moments focusing on the present.</p>
+                    </div>
+
+                `;
+
+            }
+
+        }
+
+        document.addEventListener("DOMContentLoaded", loadAnalysis);
+
+    </script>
+
+</body>
+</html>

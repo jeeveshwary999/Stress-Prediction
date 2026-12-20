@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stress Analysis Reports</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f3fa;
+            margin: 0;
+            padding: 30px;
+            color: #26334a;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header,
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .header {
+            background: #334b9b;
+            color: white;
+            text-align: center;
+        }
+
+        h2 {
+            color: #334b9b;
+        }
+
+        .report-card {
+            background: #f4f6ff;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #4059ad;
+            overflow-wrap: anywhere;
+        }
+
+        .pdf {
+            border-left-color: #e58b42;
+        }
+
+        .csv {
+            border-left-color: #269b75;
+        }
+
+        .image {
+            border-left-color: #8c61c9;
+        }
+
+        .report-card p {
+            line-height: 1.6;
+        }
+
+        .summary {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .report-image {
+            max-width: 100%;
+            max-height: 300px;
+            display: block;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #4059ad;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #293f89;
+        }
+
+        .note {
+            color: #68758a;
+            font-size: 13px;
+        }
+
+        .status {
+            padding: 12px;
+            background: #eef2ff;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+
+        @media(max-width: 600px) {
+
+            body {
+                padding: 12px;
+            }
+
+            .header,
+            .section {
+                padding: 16px;
+            }
+
+        }
+
+        @media print {
+
+            button {
+                display: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>Stress Analysis Reports</h1>
+
+        <p>
+            View your uploaded CSV, PDF and image reports
+        </p>
+
+    </div>
+
+
+    <div class="section">
+
+        <h2>Uploaded Biosignal Reports</h2>
+
+        <p>
+            View your uploaded files and their ECG, EDA,
+            Heart Rate and HRV analysis summaries.
+        </p>
+
+        <div id="status" class="status">
+            Loading reports...
+        </div>
+
+        <div id="reports"></div>
+
+        <button onclick="loadReports()">
+            Refresh Reports
+        </button>
+
+        <button onclick="window.print()">
+            Print Reports
+        </button>
+
+        <button onclick="location.href='csv_upload.html'">
+            Upload New Biosignal Report
+        </button>
+
+        <button onclick="location.href='index.html'">
+            Back to Dashboard
+        </button>
+
+    </div>
+
+
+    <div class="section">
+
+        <h2>Stress Prediction History</h2>
+
+        <div id="stressHistory"></div>
+
+    </div>
+
+
+    <p class="note">
+
+        Reports contain experimental biosignal analysis.
+        They are not medical diagnoses.
+
+    </p>
+
+</div>
+
+
+<script>
+
+    // SAFE HTML DISPLAY
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, character => {
+
+            const entities = {
+
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+
+            };
+
+            return entities[character];
+
+        });
+
+    }
+
+
+    // FORMAT SUMMARY
+
+    function showSummary(summary, name) {
+
+        if (!summary || summary.count === 0) {
+
+            return `
+                <p><b>${name}:</b> No numerical readings available.</p>
+            `;
+
+        }
+
+        return `
+
+            <p><b>${name}</b></p>
+
+            <p>Average: ${escapeHTML(summary.average)}</p>
+
+            <p>Minimum: ${escapeHTML(summary.minimum)}</p>
+
+            <p>Maximum: ${escapeHTML(summary.maximum)}</p>
+
+            <p>Readings: ${escapeHTML(summary.count)}</p>
+
+        `;
+
+    }
+
+
+    // LOAD UPLOADED REPORTS FROM FLASK
+
+    async function loadReports() {
+
+        const reportsContainer =
+            document.getElementById("reports");
+
+        const status =
+            document.getElementById("status");
+
+        reportsContainer.innerHTML = "";
+
+        status.textContent = "Loading reports...";
+
+        status.className = "status";
+
+
+        try {
+
+            const response = await fetch("/biosignal-reports", {
+                method: "GET"
+            });
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Server error: " + response.status
+                );
+
+            }
+
+            const data = await response.json();
+
+            const reports = data.reports || [];
+
+            if (reports.length === 0) {
+
+                status.textContent =
+                    "No uploaded biosignal reports available.";
+
+                return;
+
+            }
+
+            status.textContent =
+                reports.length + " report(s) loaded successfully.";
+
+            status.className = "status success";
+
+
+            reports.forEach((record, index) => {
+
+                const card = document.createElement("div");
+
+                const type = String(record.type || "").toLowerCase();
+
+                let cardType = "report-card";
+
+                if (type.includes("pdf")) {
+
+                    cardType += " pdf";
+
+                } else if (type.includes("csv")) {
+
+                    cardType += " csv";
+
+                } else if (
+                    type.includes("image") ||
+                    type.includes("ecg")
+                ) {
+
+                    cardType += " image";
+
+                }
+
+                card.className = cardType;
+
+
+                const title = document.createElement("h3");
+
+                title.textContent =
+                    "Report " + (index + 1);
+
+
+                const filename = document.createElement("p");
+
+                filename.textContent =
+                    "File Name: " + (record.filename || "Unknown");
+
+
+                const fileType = document.createElement("p");
+
+                fileType.textContent =
+                    "File Type: " + (record.type || "Unknown");
+
+
+                const date = document.createElement("p");
+
+                date.textContent =
+                    "Date: " + (record.date || "Unknown");
+
+
+                const message = document.createElement("p");
+
+                message.textContent =
+                    "Status: " + (record.message || "Uploaded");
+
+
+                card.append(
+                    title,
+                    filename,
+                    fileType,
+                    date,
+                    message
+                );
+
+
+                // DISPLAY CSV SUMMARY
+
+                if (record.summary) {
+
+                    const summaryBox =
+                        document.createElement("div");
+
+                    summaryBox.className = "summary";
+
+                    summaryBox.innerHTML = `
+
+                        <h4>Biosignal Summary</h4>
+
+                        ${showSummary(record.summary.ecg, "ECG")}
+
+                        ${showSummary(record.summary.eda, "EDA")}
+
+                        ${showSummary(record.summary.heart, "Heart Rate")}
+
+                        ${showSummary(record.summary.hrv, "HRV")}
+
+                    `;
+
+                    card.appendChild(summaryBox);
+
+                }
+
+
+                // DISPLAY EXTRACTED PDF TEXT
+
+                if (record.extracted_text) {
+
+                    const extracted =
+                        document.createElement("div");
+
+                    extracted.className = "summary";
+
+                    const heading =
+                        document.createElement("h4");
+
+                    heading.textContent = "Extracted PDF Text";
+
+                    const text =
+                        document.createElement("p");
+
+                    text.textContent = record.extracted_text;
+
+                    extracted.append(heading, text);
+
+                    card.appendChild(extracted);
+
+                }
+
+
+                // DISPLAY IMAGE PREVIEW
+
+                if (
+                    type.includes("image") ||
+                    type.includes("ecg")
+                ) {
+
+                    if (record.stored_filename) {
+
+                        const image = document.createElement("img");
+
+                        image.className = "report-image";
+
+                        image.alt = "Uploaded biosignal image";
+
+                        image.src =
+                            "/uploads/" +
+                            encodeURIComponent(record.stored_filename);
+
+                        card.appendChild(image);
+
+                    }
+
+                }
+
+
+                reportsContainer.appendChild(card);
+
+            });
+
+        }
+
+        catch (error) {
+
+            status.textContent =
+                "Unable to load biosignal reports: " + error.message;
+
+            status.className = "status error";
+
+        }
+
+    }
+
+
+    // LOAD STRESS PREDICTION HISTORY
+
+    function loadStressHistory() {
+
+        const container =
+            document.getElementById("stressHistory");
+
+        const history = JSON.parse(
+            localStorage.getItem("stressHistory") || "[]"
+        );
+
+        container.innerHTML = "";
+
+        if (history.length === 0) {
+
+            container.textContent =
+                "No stress prediction history available.";
+
+            return;
+
+        }
+
+        history.forEach((record, index) => {
+
+            const card = document.createElement("div");
+
+            card.className = "report-card";
+
+            const title = document.createElement("h3");
+
+            title.textContent =
+                "Prediction " + (index + 1);
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                "Date: " + (record.date || "Unknown") +
+                " | Prediction: " + (record.prediction || "Unknown") +
+                " | Heart Rate: " + (record.heartRate ?? "N/A") +
+                " BPM";
+
+            card.append(title, details);
+
+            container.appendChild(card);
+
+        });
+
+    }
+
+
+    // INITIAL LOAD
+
+    loadReports();
+
+    loadStressHistory();
+
+</script>
+
+</body>
+
+</html>

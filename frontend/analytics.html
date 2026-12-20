@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Stress Analytics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 30px;
+            color: #26344d;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #263b70;
+        }
+
+        .subtitle {
+            color: #777;
+        }
+
+        .input-section,
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        input {
+            padding: 12px;
+            width: 150px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 22px;
+            background: #4059a8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #263b70;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .value {
+            font-size: 26px;
+            font-weight: bold;
+            color: #4059a8;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .chart-container {
+            height: 280px;
+        }
+
+        .chart-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        #status {
+            color: #4059a8;
+            margin-top: 15px;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #777;
+            line-height: 1.6;
+        }
+
+        @media(max-width: 750px) {
+            .grid,
+            .charts {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Stress Analytics Dashboard</h1>
+
+    <p class="subtitle">
+        Understand biosignal measurements and AI stress predictions.
+    </p>
+
+    <!-- Sample Selection -->
+
+    <div class="input-section">
+
+        <h3>Select Analysis Sample</h3>
+
+        <input
+            type="number"
+            id="sampleIndex"
+            min="0"
+            max="441"
+            value="0"
+        >
+
+        <button id="analyzeButton" onclick="loadAnalytics()">
+            Analyze
+        </button>
+
+        <p id="status">Ready for analysis.</p>
+
+    </div>
+
+    <!-- Measurement Cards -->
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Heart Rate</h3>
+            <div class="value" id="heartRate">--</div>
+            <p>BPM</p>
+        </div>
+
+        <div class="card">
+            <h3>HRV SDNN</h3>
+            <div class="value" id="sdnn">--</div>
+            <p>Milliseconds</p>
+        </div>
+
+        <div class="card">
+            <h3>HRV RMSSD</h3>
+            <div class="value" id="rmssd">--</div>
+            <p>Milliseconds</p>
+        </div>
+
+        <div class="card">
+            <h3>ECG Mean</h3>
+            <div class="value" id="ecgMean">--</div>
+        </div>
+
+        <div class="card">
+            <h3>EDA Mean</h3>
+            <div class="value" id="edaMean">--</div>
+        </div>
+
+        <div class="card">
+            <h3>Stress Prediction</h3>
+            <div class="value" id="prediction">--</div>
+        </div>
+
+    </div>
+
+    <!-- Graphs -->
+
+    <h2>Biosignal Analysis</h2>
+
+    <div class="charts">
+
+        <div class="card">
+            <h3>Heart Rate Analysis</h3>
+            <div class="chart-container">
+                <canvas id="heartChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>ECG Analysis</h3>
+            <div class="chart-container">
+                <canvas id="ecgChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>HRV Analysis</h3>
+            <div class="chart-container">
+                <canvas id="hrvChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>EDA Analysis</h3>
+            <div class="chart-container">
+                <canvas id="edaChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Summary -->
+
+    <div class="card">
+
+        <h3>Analysis Summary</h3>
+
+        <p id="summary">
+            Select a sample to begin analysis.
+        </p>
+
+        <p class="note">
+            These are experimental predictions using WESAD dataset
+            features. They are not live sensor measurements or medical
+            diagnoses.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_URL = "http://127.0.0.1:5000";
+
+let charts = {};
+
+
+function displayChart(id, labels, values, label) {
+
+    if (charts[id]) {
+        charts[id].destroy();
+    }
+
+    charts[id] = new Chart(
+        document.getElementById(id),
+        {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: label,
+                    data: values,
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        }
+    );
+
+}
+
+
+async function loadAnalytics() {
+
+    const index = document.getElementById("sampleIndex").value;
+
+    const status = document.getElementById("status");
+
+    if (index === "" || Number(index) < 0 || Number(index) > 441 ||
+        !Number.isInteger(Number(index))) {
+
+        status.innerText = "Enter a valid sample number (0-441).";
+        return;
+
+    }
+
+    status.innerText = "Loading analysis...";
+
+    try {
+
+        // GET sample features
+
+        const response = await fetch(
+            `${API_URL}/sample/${index}`
+        );
+
+        const sample = await response.json();
+
+        if (!response.ok) {
+            throw new Error(sample.error || "Sample loading failed");
+        }
+
+        const features = sample.features;
+
+
+        // POST features for AI prediction
+
+        const predictionResponse = await fetch(
+            `${API_URL}/predict`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(features)
+            }
+        );
+
+        const prediction = await predictionResponse.json();
+
+        if (!predictionResponse.ok) {
+            throw new Error(prediction.error || "Prediction failed");
+        }
+
+
+        // Display values
+
+        document.getElementById("heartRate").innerText =
+            Number(features.Heart_Rate).toFixed(2);
+
+        document.getElementById("sdnn").innerText =
+            Number(features.HRV_SDNN).toFixed(2);
+
+        document.getElementById("rmssd").innerText =
+            Number(features.HRV_RMSSD).toFixed(2);
+
+        document.getElementById("ecgMean").innerText =
+            Number(features.ECG_Mean).toFixed(4);
+
+        document.getElementById("edaMean").innerText =
+            Number(features.EDA_Mean).toFixed(4);
+
+        document.getElementById("prediction").innerText =
+            prediction.prediction;
+
+
+        // Heart Rate Chart
+
+        displayChart(
+            "heartChart",
+            ["Heart Rate"],
+            [Number(features.Heart_Rate)],
+            "BPM"
+        );
+
+
+        // ECG Chart
+
+        displayChart(
+            "ecgChart",
+            ["Mean", "Standard Deviation", "Minimum", "Maximum"],
+            [
+                Number(features.ECG_Mean),
+                Number(features.ECG_Std),
+                Number(features.ECG_Min),
+                Number(features.ECG_Max)
+            ],
+            "ECG Features"
+        );
+
+
+        // HRV Chart
+
+        displayChart(
+            "hrvChart",
+            ["SDNN", "RMSSD"],
+            [
+                Number(features.HRV_SDNN),
+                Number(features.HRV_RMSSD)
+            ],
+            "HRV Features"
+        );
+
+
+        // EDA Chart
+
+        displayChart(
+            "edaChart",
+            ["Mean", "Standard Deviation", "Minimum", "Maximum"],
+            [
+                Number(features.EDA_Mean),
+                Number(features.EDA_Std),
+                Number(features.EDA_Min),
+                Number(features.EDA_Max)
+            ],
+            "EDA Features"
+        );
+
+
+        // Summary
+
+        document.getElementById("summary").innerText =
+            "AI prediction: " + prediction.prediction +
+            ". Subject: " + sample.subject +
+            ". Analysis completed successfully.";
+
+        status.innerText = "Analysis completed successfully!";
+
+
+    } catch (error) {
+
+        status.innerText = "Error: " + error.message;
+
+        console.error(error);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

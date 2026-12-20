@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Stress Prediction System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f3fa;
+    margin: 0;
+    padding: 30px;
+    color: #26334a;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.header {
+    background: #334b9b;
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.section {
+    background: white;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+h2 {
+    color: #334b9b;
+}
+
+.input-area {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+input {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px;
+    border: 1px solid #ccd3df;
+    border-radius: 7px;
+}
+
+button {
+    padding: 13px 22px;
+    background: #4059ad;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #293f89;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+    gap: 18px;
+}
+
+.card {
+    background: #f3f5ff;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid #4059ad;
+}
+
+.card h3 {
+    font-size: 15px;
+    color: #53627c;
+}
+
+.value {
+    font-size: 23px;
+    font-weight: bold;
+    color: #334b9b;
+}
+
+#predictionResult {
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
+    background: #eef2ff;
+}
+
+#predictionText {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.recommendation {
+    background: #f2f7f4;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+}
+
+.hidden {
+    display: none;
+}
+
+.note {
+    font-size: 13px;
+    color: #68758a;
+    line-height: 1.6;
+}
+
+.history-button {
+    background: #19866b;
+    margin-top: 15px;
+}
+
+.dashboard-button {
+    background: #5145cd;
+    margin-top: 15px;
+}
+
+@media print {
+    button,
+    .input-section {
+        display: none;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .section {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        break-inside: avoid;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+    <h1>AI Stress Prediction System</h1>
+    <p>Biosignal Analysis and Stress Assessment</p>
+</div>
+
+<div class="section input-section">
+    <h2>Select Dataset Sample</h2>
+    <p>Enter a sample number from 0 to 441.</p>
+
+    <div class="input-area">
+        <input type="number" id="sample"
+               min="0" max="441" value="0">
+
+        <button id="analyzeButton" onclick="predictStress()">
+            Analyze Stress
+        </button>
+    </div>
+</div>
+
+<div class="section hidden" id="predictionSection">
+    <h2>Stress Prediction Result</h2>
+    <div id="predictionResult">
+        <p id="predictionText"></p>
+        <p id="sampleDetails"></p>
+    </div>
+</div>
+
+<div class="section hidden" id="heartSection">
+    <h2>Heart Rate Analysis</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>Heart Rate</h3>
+            <div class="value" id="heartRate">--</div>
+            <p>BPM</p>
+        </div>
+    </div>
+</div>
+
+<div class="section hidden" id="hrvSection">
+    <h2>Heart Rate Variability Analysis</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>HRV SDNN</h3>
+            <div class="value" id="sdnn">--</div>
+        </div>
+
+        <div class="card">
+            <h3>HRV RMSSD</h3>
+            <div class="value" id="rmssd">--</div>
+        </div>
+    </div>
+</div>
+
+<div class="section hidden" id="ecgSection">
+    <h2>ECG Analysis</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>ECG Mean</h3>
+            <div class="value" id="ecgMean">--</div>
+        </div>
+
+        <div class="card">
+            <h3>ECG Standard Deviation</h3>
+            <div class="value" id="ecgStd">--</div>
+        </div>
+
+        <div class="card">
+            <h3>ECG Minimum</h3>
+            <div class="value" id="ecgMin">--</div>
+        </div>
+
+        <div class="card">
+            <h3>ECG Maximum</h3>
+            <div class="value" id="ecgMax">--</div>
+        </div>
+    </div>
+</div>
+
+<div class="section hidden" id="edaSection">
+    <h2>EDA Analysis</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>EDA Mean</h3>
+            <div class="value" id="edaMean">--</div>
+        </div>
+
+        <div class="card">
+            <h3>EDA Standard Deviation</h3>
+            <div class="value" id="edaStd">--</div>
+        </div>
+
+        <div class="card">
+            <h3>EDA Minimum</h3>
+            <div class="value" id="edaMin">--</div>
+        </div>
+
+        <div class="card">
+            <h3>EDA Maximum</h3>
+            <div class="value" id="edaMax">--</div>
+        </div>
+
+        <div class="card">
+            <h3>EDA Energy</h3>
+            <div class="value" id="edaEnergy">--</div>
+        </div>
+
+        <div class="card">
+            <h3>EDA Changes</h3>
+            <div class="value" id="edaChanges">--</div>
+        </div>
+    </div>
+</div>
+
+<div class="section hidden" id="recommendationSection">
+    <h2>General Wellbeing Recommendations</h2>
+    <div id="recommendations"></div>
+</div>
+
+<div class="section hidden" id="reportSection">
+    <h2>Stress Analysis Report</h2>
+
+    <p>Your dataset-based analysis is ready.</p>
+
+    <button onclick="printReport()">Generate / Save Report</button>
+    <br>
+
+    <button class="history-button"
+            onclick="location.href='history.html'">
+        View Stress History
+    </button>
+    <br>
+
+    <button class="dashboard-button"
+            onclick="location.href='index.html'">
+        View Dashboard
+    </button>
+
+    <p id="saveMessage" class="note"></p>
+</div>
+
+<p class="note">
+    Note: Results are experimental machine-learning predictions
+    based on WESAD dataset features. They are not live sensor
+    measurements or medical diagnoses.
+</p>
+
+</div>
+
+<script>
+
+let currentReport = null;
+
+
+// FORMAT VALUES
+function formatValue(value, digits = 3) {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "N/A";
+    }
+
+    return number.toFixed(digits);
+}
+
+
+// SAVE HISTORY
+function savePredictionHistory(report) {
+
+    const features = report.features;
+
+    const predictionValue =
+        report.prediction === "Baseline (No Stress)" ? 0 :
+        report.prediction === "Stress" ? 1 : null;
+
+    if (predictionValue === null) {
+        throw new Error("Unknown prediction result.");
+    }
+
+    // Save Stress History
+    let history = JSON.parse(
+        localStorage.getItem("stressHistory") || "[]"
+    );
+
+    history.unshift({
+        sample: report.sample,
+        subject: report.subject,
+        prediction: report.prediction,
+        heartRate: formatValue(features.Heart_Rate, 2),
+        sdnn: formatValue(features.HRV_SDNN),
+        rmssd: formatValue(features.HRV_RMSSD),
+        date: report.date
+    });
+
+    localStorage.setItem(
+        "stressHistory",
+        JSON.stringify(history)
+    );
+
+    // Save Dashboard Chart Data
+    let chartHistory = JSON.parse(
+        localStorage.getItem("stressPredictionHistory") || "[]"
+    );
+
+    chartHistory.push({
+        prediction: predictionValue,
+        sample: report.sample,
+        date: report.date
+    });
+
+    localStorage.setItem(
+        "stressPredictionHistory",
+        JSON.stringify(chartHistory)
+    );
+
+    document.getElementById("saveMessage").innerText =
+        "Prediction saved successfully!";
+}
+
+
+// PREDICT STRESS
+async function predictStress() {
+
+    const index = document.getElementById("sample").value;
+    const button = document.getElementById("analyzeButton");
+
+    if (
+        index === "" ||
+        !Number.isInteger(Number(index)) ||
+        Number(index) < 0 ||
+        Number(index) > 441
+    ) {
+        alert("Enter a sample number between 0 and 441.");
+        return;
+    }
+
+    try {
+
+        button.disabled = true;
+        button.innerText = "Analyzing...";
+
+        // GET SAMPLE
+        const response = await fetch("/sample/" + index);
+        const sampleData = await response.json();
+
+        if (!response.ok) {
+            throw new Error(sampleData.error || "Unable to load sample.");
+        }
+
+        // PREDICT USING ML MODEL
+        const predictionResponse = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(sampleData.features)
+        });
+
+        const predictionData = await predictionResponse.json();
+
+        if (!predictionResponse.ok) {
+            throw new Error(
+                predictionData.error || "Prediction failed."
+            );
+        }
+
+        const f = sampleData.features;
+
+        // STORE REPORT
+        currentReport = {
+            sample: index,
+            subject: sampleData.subject,
+            features: f,
+            prediction: predictionData.prediction,
+            actualLabel: sampleData.actual_label,
+            date: new Date().toLocaleString()
+        };
+
+        savePredictionHistory(currentReport);
+
+        // PREDICTION RESULT
+        document.getElementById("predictionSection")
+            .classList.remove("hidden");
+
+        document.getElementById("predictionText").innerText =
+            predictionData.prediction;
+
+        document.getElementById("sampleDetails").innerText =
+            "Sample: " + index + " | Subject: " + sampleData.subject;
+
+        // HEART RATE
+        document.getElementById("heartSection")
+            .classList.remove("hidden");
+
+        document.getElementById("heartRate").innerText =
+            formatValue(f.Heart_Rate, 2);
+
+        // HRV
+        document.getElementById("hrvSection")
+            .classList.remove("hidden");
+
+        document.getElementById("sdnn").innerText =
+            formatValue(f.HRV_SDNN);
+
+        document.getElementById("rmssd").innerText =
+            formatValue(f.HRV_RMSSD);
+
+        // ECG
+        document.getElementById("ecgSection")
+            .classList.remove("hidden");
+
+        document.getElementById("ecgMean").innerText =
+            formatValue(f.ECG_Mean);
+
+        document.getElementById("ecgStd").innerText =
+            formatValue(f.ECG_Std);
+
+        document.getElementById("ecgMin").innerText =
+            formatValue(f.ECG_Min);
+
+        document.getElementById("ecgMax").innerText =
+            formatValue(f.ECG_Max);
+
+        // EDA
+        document.getElementById("edaSection")
+            .classList.remove("hidden");
+
+        document.getElementById("edaMean").innerText =
+            formatValue(f.EDA_Mean);
+
+        document.getElementById("edaStd").innerText =
+            formatValue(f.EDA_Std);
+
+        document.getElementById("edaMin").innerText =
+            formatValue(f.EDA_Min);
+
+        document.getElementById("edaMax").innerText =
+            formatValue(f.EDA_Max);
+
+        document.getElementById("edaEnergy").innerText =
+            formatValue(f.EDA_Energy);
+
+        document.getElementById("edaChanges").innerText =
+            formatValue(f.EDA_Changes);
+
+        // RECOMMENDATIONS
+        showRecommendations(predictionData.prediction);
+
+        // REPORT
+        document.getElementById("reportSection")
+            .classList.remove("hidden");
+
+    } catch (error) {
+
+        alert("Error: " + error.message);
+        console.error(error);
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "Analyze Stress";
+
+    }
+}
+
+
+// RECOMMENDATIONS
+function showRecommendations(prediction) {
+
+    const area = document.getElementById("recommendations");
+
+    document.getElementById("recommendationSection")
+        .classList.remove("hidden");
+
+    if (prediction === "Stress") {
+
+        area.innerHTML = `
+            <div class="recommendation">
+                Take a short break from demanding activities.
+            </div>
+
+            <div class="recommendation">
+                Try a comfortable, slow breathing exercise.
+            </div>
+
+            <div class="recommendation">
+                Maintain regular sleep and rest.
+            </div>
+
+            <div class="recommendation">
+                Stay hydrated throughout the day.
+            </div>
+
+            <div class="recommendation">
+                Talk with someone you trust if you feel overwhelmed.
+            </div>
+        `;
+
+    } else {
+
+        area.innerHTML = `
+            <div class="recommendation">
+                Continue your regular daily routine.
+            </div>
+
+            <div class="recommendation">
+                Maintain a consistent sleep schedule.
+            </div>
+
+            <div class="recommendation">
+                Take regular breaks during study or work.
+            </div>
+
+            <div class="recommendation">
+                Continue activities that help you relax.
+            </div>
+        `;
+    }
+
+    area.innerHTML += `
+        <p class="note">
+            These are general wellbeing suggestions,
+            not medical treatment.
+        </p>
+    `;
+}
+
+
+// PRINT REPORT
+function printReport() {
+
+    if (!currentReport) {
+        alert("Please perform a prediction first.");
+        return;
+    }
+
+    window.print();
+}
+
+</script>
+
+</body>
+</html>

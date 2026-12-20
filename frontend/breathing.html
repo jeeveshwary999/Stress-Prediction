@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Breathing Exercise</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f3fa;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+            color: #26334a;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            background: #334b9b;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-top: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .circle {
+            width: 160px;
+            height: 160px;
+            background: #8b9de0;
+            border-radius: 50%;
+            margin: 35px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            transition: transform 4s ease-in-out;
+        }
+
+        .expand {
+            transform: scale(1.4);
+        }
+
+        button {
+            padding: 13px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #4059ad;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #293f89;
+        }
+
+        #timer {
+            font-size: 30px;
+            color: #334b9b;
+            font-weight: bold;
+        }
+
+        .note {
+            color: #68758a;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Breathing Exercise</h1>
+        <p>Take a comfortable pause and focus on your breathing.</p>
+    </div>
+
+    <div class="section">
+
+        <h2>Guided Breathing</h2>
+
+        <div class="circle" id="circle">
+            Ready
+        </div>
+
+        <h2 id="instruction">Press Start to Begin</h2>
+
+        <div id="timer">00:00</div>
+
+        <button onclick="startExercise()">Start</button>
+
+        <button onclick="stopExercise()">Stop</button>
+
+        <p id="status"></p>
+
+    </div>
+
+    <div class="section">
+
+        <h2>How to Use</h2>
+
+        <p>1. Sit comfortably.</p>
+
+        <p>2. Follow the gentle animation.</p>
+
+        <p>3. Breathe in and out naturally.</p>
+
+        <p>4. Stop whenever you feel uncomfortable.</p>
+
+        <button onclick="location.href='index.html'">
+            Back to Dashboard
+        </button>
+
+    </div>
+
+    <p class="note">
+        This is a general relaxation activity, not a medical treatment.
+        Do not force or hold your breath. Return to normal breathing if
+        you feel uncomfortable or dizzy.
+    </p>
+
+</div>
+
+<script>
+
+    let exerciseInterval = null;
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+    let phase = 0;
+
+    const circle = document.getElementById("circle");
+    const instruction = document.getElementById("instruction");
+    const timer = document.getElementById("timer");
+    const status = document.getElementById("status");
+
+    // Comfortable breathing phases
+
+    const phases = [
+        {
+            text: "Breathe In",
+            duration: 4,
+            expand: true
+        },
+        {
+            text: "Breathe Out",
+            duration: 4,
+            expand: false
+        }
+    ];
+
+    function updateTimer() {
+
+        const minutes = Math.floor(elapsedSeconds / 60);
+
+        const seconds = elapsedSeconds % 60;
+
+        timer.innerText =
+            String(minutes).padStart(2, "0") +
+            ":" +
+            String(seconds).padStart(2, "0");
+
+        elapsedSeconds++;
+
+    }
+
+    function changePhase() {
+
+        const current = phases[phase];
+
+        instruction.innerText = current.text;
+
+        circle.innerText = current.text;
+
+        circle.classList.toggle("expand", current.expand);
+
+        phase = (phase + 1) % phases.length;
+
+    }
+
+    function startExercise() {
+
+        if (exerciseInterval) {
+            return;
+        }
+
+        status.innerText = "Exercise in progress";
+
+        phase = 0;
+
+        changePhase();
+
+        exerciseInterval = setInterval(changePhase, 4000);
+
+        timerInterval = setInterval(updateTimer, 1000);
+
+    }
+
+    function stopExercise() {
+
+        clearInterval(exerciseInterval);
+
+        clearInterval(timerInterval);
+
+        exerciseInterval = null;
+
+        timerInterval = null;
+
+        circle.classList.remove("expand");
+
+        circle.innerText = "Paused";
+
+        instruction.innerText = "Exercise Stopped";
+
+        status.innerText = "Take a moment and return to normal breathing.";
+
+    }
+
+</script>
+
+</body>
+</html>
